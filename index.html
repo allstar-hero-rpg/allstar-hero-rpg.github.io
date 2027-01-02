@@ -255,11 +255,11 @@ const QUESTS=[
  {t:'세 번째 이야기: 꼬리별 이무기 물리치기',d:'빨간 돌진 길에서 옆으로 비켜나세요.',c:p=>p.kills.comet||0,n:1,g:500000},
  {t:'네 번째 이야기: 어둑시니 물리치기',d:'그림자 거울이 켜지면 잠깐 공격을 멈추세요.',c:p=>p.kills.maskl||0,n:1,g:1500000},
  {t:'마지막 이야기: 먹물 대왕 물리치기',d:'먹물이 쏟아지면 초록 책갈피 자리로 들어가세요.',c:p=>p.kills.tyrant||0,n:1,g:5000000}];
-// 장비 강화: +9까지는 싸고 +10부터 확 비싸짐. 11단계부터 엽전이 많이 들고 보스 재료가 필요
+// 장비 강화: +9까지는 싸고 +10부터 확 비싸지고 별똥별이 필요함. 11단계부터 엽전이 많이 들고 보스 재료가 필요
 const UPG=n=>{ // n = 다음 단계
  const rate=[0,100,95,90,82,74,66,58,52,46,40,35,30,26,22,18][n];
  const gold=n<11?[0,300,600,1000,1500,2000,2700,3500,4500,6000,60000][n]:[600000,900000,1400000,2200000,3500000][n-11];
- const mats=n<6?{}:n<11?{[n<9?'m1':n<10?'m2':'m3']:n-4}:{[['trick','mech','comet','maskl','tyrant'][n-11]]:1,[n<14?'m3':'m4']:n<14?5:2};
+ const mats=n<10?{}:n<11?{m3:6}:{[['trick','mech','comet','maskl','tyrant'][n-11]]:1,[n<14?'m3':'m4']:n<14?5:2};
  return{rate,gold,mats};};
 const DAYSEC=300; // 게임 속 하루 = 실제 5분
 
@@ -1170,7 +1170,7 @@ function gear(){const top=`<div class="tabs top">${[['up','장비 강화'],['mk'
  if(gTab==='mk'){panel('스타 인더스트리',hd+`<p class="g">가진 엽전 ${won(P.gold)}냥 <small>만든 장비는 모든 영웅이 함께 써요</small></p>`+Object.entries(GSLOT).map(([s,n])=>`<h4>${n}</h4>`+GEAR.filter(g=>g[2]===s).map(g=>{const own=P.gr.own.includes(g[0]),on=P.gr.on[s]===g[0];return`<div class="row ${on?'done':''}"><span><b>${g[1]}</b><br><small>${g[3]}</small>${own?'':'<br>'+matRow(g[6])}</span>${own?btn('wr '+(on?'on':''),g[0],on?'착용 중':'착용하기'):btn('mk ok',g[0],won(g[5])+'냥',P.gold<g[5]||!hasM(g[6]))}</div>`;}).join('')).join('')+'<h4>무기</h4><div class="card">새 무기는 하워드가 한창 연구하고 있어요. 조금만 기다려 주세요!</div>',
   {...gt,'.wr':v=>{wear(v);gear();},'.mk':v=>{const g=gearOf(v);if(P.gr.own.includes(v)||!hasM(g[6])||!pay(g[5]))return;for(const k in g[6])P.mats[k]-=g[6][k];P.gr.own.push(v);P.gr.on[g[2]]=v;calc();cnt('craft');sfx('win');toast(josa(g[1],'을','를')+' 만들었어요!','good');save();gear();}},1);return;}
  const h=heroOf(P.hero),names={wp:h.weapon,arm:'옷',acc:'노리개'},fk=fSel==='wp'?P.hero:fSel,n=plusOf(fSel)+1,max=n>15,U=max?null:UPG(n),fs=P.fs[fk]||0,rate=max?0:Math.min(100,U.rate+fs*15),eff={wp:'공격력 10%씩 증가 (+11부터 18%씩)',arm:'받는 피해 2.5%씩 감소',acc:'최대 체력 3%, 치명타 1.2%씩 증가'}[fSel];
- panel('스타 인더스트리',hd+`<div class="tabs">${['wp','arm','acc'].map(k=>btn('tab '+(k===fSel?'on':''),k,names[k]+' +'+plusOf(k))).join('')}</div>${fMsg}<div class="card">${max?'<b>+15, 최고로 강화했어요!</b>':`<b>${names[fSel]} +${n-1}에서 +${n}으로</b><p>${eff}</p><p>성공할 확률 <b>${rate}%</b>${fs?` <small>(다시 도전 보너스 +${rate-U.rate}%)</small>`:''}</p><p><small>실패해도 장비와 재료는 그대로이고 엽전만 써요. 다음 확률이 15% 올라요.</small></p><p class="g">비용 ${won(U.gold)}냥 <small>(가진 엽전 ${won(P.gold)}냥)</small></p>${matRow(U.mats)}`}</div>${max?'':btn('go ok',1,'강화하기',P.gold<U.gold||!hasM(U.mats))}${fSel==='wp'?'<p><small>무기 강화는 영웅마다 따로예요. 옷과 노리개는 모든 영웅이 함께 써요.</small></p>':''}`,
+ panel('스타 인더스트리',hd+`<div class="tabs">${['wp','arm','acc'].map(k=>btn('tab '+(k===fSel?'on':''),k,names[k]+' +'+plusOf(k))).join('')}</div>${fMsg}<div class="card">${max?'<b>+15, 최고로 강화했어요!</b>':`<b>${names[fSel]} +${n-1}에서 +${n}으로</b><p>${eff}</p><p>성공할 확률 <b>${rate}%</b>${fs?` <small>(다시 도전 보너스 +${rate-U.rate}%)</small>`:''}</p><p><small>${n<10?'실패해도 장비는 그대로예요. 별똥별은 +10부터 필요해요.':'실패해도 장비와 재료는 그대로이고 엽전만 써요.'} 다음 확률이 15% 올라요.</small></p><p class="g">비용 ${won(U.gold)}냥 <small>(가진 엽전 ${won(P.gold)}냥)</small></p>${matRow(U.mats)}`}</div>${max?'':btn('go ok',1,'강화하기',P.gold<U.gold||!hasM(U.mats))}${fSel==='wp'?'<p><small>무기 강화는 영웅마다 따로예요. 옷과 노리개는 모든 영웅이 함께 써요.</small></p>':''}`,
  {...gt,'.tab':v=>{fSel=v;fMsg='';gear();},'.go':()=>{if(!hasM(U.mats)||!pay(U.gold))return;P.upN++;cnt('upg');let won1=0;if(Math.random()*100<rate){for(const k in U.mats)P.mats[k]-=U.mats[k];if(fSel==='wp')P.wp[P.hero]=n;else P[fSel]=n;P.fs[fk]=0;P.maxPlus=Math.max(P.maxPlus,n);fMsg=`<div class="msg good">강화 성공! 이제 +${n}이에요</div>`;won1=1;}else{P.fs[fk]=fs+1;fMsg='<div class="msg">아쉽게 실패했어요. 대신 다음 확률이 올랐어요!</div>';}calc();save();hammer(fSel,won1,n,()=>{checkUnlock();questTick();},gear);}});}
 // 강화 장면: 결과는 이미 정해져 저장된 뒤에 망치질을 보여 줌. 누르면 건너뜀
 function itemDraw(R,k){const w=heroOf(P.hero),n=w.weapon,c=w.fx,t=k==='arm'?'arm':k==='acc'?'acc':/활|맥궁/.test(n)?'bow':/검|칼/.test(n)?'blade':/창|막대|지팡이|가지/.test(n)?'pole':/몽둥이|방망이/.test(n)?'club':/깃발/.test(n)?'flag':/책/.test(n)?'book':'gem';
